@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 避免手机把时间识别成可拨打的号码 -->
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090a0e">
+  <title>起始页</title>
+  <style>
+    /* ============================================================
+       深色毛玻璃起始页
+       只依赖系统字体，不加载任何外部样式。
+       想改搜索引擎和快捷方式，请往下翻到 <script> 最上方的「配置区」。
+       ============================================================ */
+
+    :root {
+      --bg: #090a0e;
+      --ink: rgba(255, 255, 255, 0.92);
+      --muted: rgba(255, 255, 255, 0.62);
+      --faint: rgba(255, 255, 255, 0.42);
+      --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 58%, rgba(255, 255, 255, 0.09));
+      --line: rgba(255, 255, 255, 0.28);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+      --ease: 180ms ease;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--bg); }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+        "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      /* 刘海屏留出安全区，避免贴边 */
+      padding:
+        max(28px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; }
+    ::selection { background: rgba(255, 255, 255, 0.22); }
+
+    /* 手机点击时不要出现蓝色高亮块 */
+    a, button { -webkit-tap-highlight-color: transparent; }
+
+    :focus { outline: none; }
+    :focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: 3px;
+    }
+
+    /* -------------------- 背景：月光 + 暖色余光 -------------------- */
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 80% at 50% 0%, #161922 0%, transparent 55%),
+        var(--bg);
+    }
+
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    /* 主光落在时钟和搜索条后面，毛玻璃才看得到被模糊的光 */
+    .glow-moon {
+      width: 78vmax;
+      height: 56vmax;
+      left: 50%;
+      top: 20%;
+      background: radial-gradient(closest-side,
+        rgba(232, 236, 250, 0.4),
+        rgba(156, 174, 214, 0.15) 46%,
+        transparent 72%);
+      animation: drift 32s ease-in-out infinite;
+    }
+
+    /* 左侧一点湖绿，让玻璃左右色温略有差别 */
+    .glow-lagoon {
+      width: 46vmax;
+      height: 46vmax;
+      left: -12vmax;
+      top: 38%;
+      background: radial-gradient(closest-side, rgba(126, 176, 178, 0.16), transparent 70%);
+    }
+
+    /* 右下角很淡的暖光 */
+    .glow-ember {
+      width: 54vmax;
+      height: 42vmax;
+      right: -16vmax;
+      bottom: -18vmax;
+      background: radial-gradient(closest-side, rgba(214, 156, 112, 0.2), transparent 72%);
+      animation: ember 40s ease-in-out infinite;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 42%, transparent 28%, rgba(0, 0, 0, 0.52) 100%);
+    }
+
+    /* 细颗粒，让大色块不那么“塑料”。纯 CSS，不依赖图片文件。 */
+    .grain {
+      position: absolute;
+      inset: -20%;
+      opacity: 0.16;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-47%, -2%) scale(1.05); }
+    }
+
+    @keyframes ember {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-3%, -2%, 0); }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes menu-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* -------------------- 主体 -------------------- */
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(740px, 100%);
+      margin: auto; /* 内容少时垂直居中；内容超出屏幕时从顶部开始，可以滚动 */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: rise 0.7s ease both;
+    }
+
+    .clock-block {
+      margin: 0 0 32px;
+      text-align: center;
+    }
+
+    /* 系统把时间包成链接时，保持纯文本的样子 */
+    .clock-block a {
+      color: inherit;
+      text-decoration: none;
+      pointer-events: none;
+    }
+
+    .greeting {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em; /* 抵消字间距在右侧多出来的空白，让三个字视觉居中 */
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .time {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+        "Helvetica Neue", system-ui, sans-serif;
+      font-size: clamp(52px, 8vw, 76px);
+      font-weight: 300;
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .date {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--faint);
+    }
+
+    /* -------------------- 搜索条 -------------------- */
+    .search {
+      position: relative;
+      width: min(620px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        var(--shadow);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      backdrop-filter: blur(28px) saturate(165%);
+    }
+
+    .search:focus-within {
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 18px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .search.shake { animation: shake 0.28s ease; }
+
+    /* 不支持毛玻璃的旧浏览器：改成实色，保证字能看清 */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .search,
+      .engine-menu {
+        background: rgba(36, 38, 46, 0.96);
+      }
+    }
+
+    /* flex: none：搜索框再窄，也不能把引擎名字挤成 0 宽 */
+    .engine {
+      flex: none;
+      max-width: min(220px, 52%);
+      min-width: 0;
+    }
+
+    .engine-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 44px;
+      max-width: 100%;
+      padding: 0 12px 0 8px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition: background var(--ease);
+    }
+
+    .engine-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .engine-btn[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .engine-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+    .engine-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+      flex: none;
+      opacity: 0.7;
+      transition: transform var(--ease);
+    }
+
+    #q {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      font-size: 16px; /* 小于 16px 时，iOS 聚焦会自动放大页面 */
+      caret-color: white;
+    }
+
+    #q::placeholder { color: rgba(255, 255, 255, 0.58); }
+    #q:focus { outline: none; }
+
+    #q::-webkit-search-decoration,
+    #q::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+    .go {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1a1c21;
+      box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, 0.22);
+      transition: transform var(--ease), background var(--ease);
+    }
+
+    .go:hover { background: #fff; }
+    .go:active { transform: scale(0.96); }
+    .go svg { width: 18px; height: 18px; }
+
+    /* 引擎下拉菜单，同样是一块毛玻璃 */
+    .engine-menu {
+      position: absolute;
+      z-index: 5;
+      left: 6px;
+      top: calc(100% + 10px);
+      width: min(280px, calc(100% - 12px));
+      max-height: min(380px, 62vh);
+      overflow: auto;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      border-radius: 18px;
+      /* 实色底板。菜单正下方就是白色图标，再透一点，残影会糊住文字。 */
+      background: #171922;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 22px 50px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      backdrop-filter: blur(28px) saturate(165%);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    }
+
+    .engine-menu:not([hidden]) { animation: menu-in 0.16s ease; }
+
+    .engine-option {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .engine-option:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .engine-option[aria-selected="true"] {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .engine-option .name {
+      flex: 1;
+      min-width: 0;
+      font-size: 14.5px;
+    }
+
+    .check {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      opacity: 0;
+    }
+
+    .engine-option[aria-selected="true"] .check { opacity: 1; }
+
+    /* -------------------- 图标（网站图标 / 字母兜底） -------------------- */
+    .mini-icon,
+    .plate {
+      display: grid;
+      place-items: center;
+      flex: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fcfcfe, #e7e8ee);
+    }
+
+    .mini-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+    }
+
+    .mini-icon img { width: 14px; height: 14px; object-fit: contain; }
+
+    .plate {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .plate img { width: 30px; height: 30px; object-fit: contain; }
+
+    /* 图标加载失败，或配置里写了文字 / emoji 时使用 */
+    .is-letter {
+      background: var(--tint, #5c6478);
+      color: #fff;
+      font-weight: 600;
+      line-height: 1;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .mini-icon.is-letter {
+      font-size: 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .plate.is-letter { font-size: 22px; font-weight: 600; }
+
+    /* -------------------- 快捷方式 -------------------- */
+    .shortcuts {
+      width: min(720px, 100%);
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .shortcut {
+      width: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 4px 8px;
+      border-radius: 18px;
+      color: inherit;
+      text-decoration: none;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background var(--ease), transform var(--ease);
+    }
+
+    .shortcut-name {
+      max-width: 100%;
+      padding: 0 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    @media (hover: hover) {
+      .shortcut:hover {
+        background: rgba(255, 255, 255, 0.08);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+      }
+      .shortcut:hover .plate { transform: translateY(-2px); }
+    }
+
+    .shortcut:active { transform: scale(0.97); }
+    .plate { transition: transform var(--ease); }
+
+    .empty {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--faint);
+      text-align: center;
+    }
+
+    .footnote {
+      margin: 22px 0 0;
+      max-width: 34em;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    .footnote.is-error { color: rgba(255, 196, 160, 0.86); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 手机：一行四个，点击区域够大 */
+    @media (max-width: 560px) {
+      .clock-block { margin-bottom: 26px; }
+      .greeting { letter-spacing: 0.28em; text-indent: 0.28em; }
+      .shortcuts { width: 100%; margin-top: 20px; }
+      .shortcut { width: 25%; }
+      .engine { max-width: min(168px, 54%); }
+    }
+
+    @media (min-width: 1100px) {
+      body { padding-top: max(40px, env(safe-area-inset-top)); }
+      .clock-block { margin-bottom: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="glow glow-moon"></span>
+    <span class="glow glow-lagoon"></span>
+    <span class="glow glow-ember"></span>
+    <span class="grain"></span>
+    <span class="vignette"></span>
+  </div>
+
+  <main>
+    <header class="clock-block">
+      <p class="greeting" id="greeting">你好</p>
+      <time class="time" id="time" datetime="">--:--</time>
+      <p class="date" id="date"></p>
+    </header>
+
+    <form class="search" id="search-form" role="search" autocomplete="off">
+      <div class="engine">
+        <button
+          type="button"
+          class="engine-btn"
+          id="engine-btn"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="engine-menu"
+        >
+          <span class="mini-icon" id="engine-icon"></span>
+          <span class="engine-label" id="engine-label">搜索</span>
+          <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.2 4.3L6 8l3.8-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <input
+        id="q"
+        type="search"
+        autofocus
+        enterkeyhint="search"
+        spellcheck="false"
+        autocapitalize="off"
+        autocorrect="off"
+        aria-label="搜索关键词"
+        aria-describedby="search-help"
+        placeholder="搜索"
+      >
+      <button type="submit" class="go" aria-label="搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.25" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <!-- 菜单放在表单内，但选项按钮都是 type="button"，点选不会触发表单提交 -->
+      <ul class="engine-menu" id="engine-menu" role="listbox" aria-label="选择搜索引擎" hidden></ul>
+    </form>
+    <p class="sr-only" id="search-help">选择左侧的搜索引擎，输入关键词后按回车，会在新标签页打开搜索结果。按斜杠键可以回到搜索框。</p>
+
+    <nav class="shortcuts" id="shortcuts" aria-label="快捷方式"></nav>
+    <p class="footnote" id="footnote"></p>
+  </main>
+
+  <noscript>
+    <p class="footnote">请启用 JavaScript。这个页面的搜索和快捷方式都写在本文件里，不需要联网加载脚本。</p>
+  </noscript>
+
+  <script>
+    /* ============================================================
+     * 配置区 —— 只改这里
+     * ------------------------------------------------------------
+     * 本页是一个文件，用浏览器直接打开即可。搜索引擎和快捷方式
+     * 都在下面两个数组里，改完保存、刷新页面就生效。
+     *
+     * 一、搜索引擎 SEARCH_ENGINES
+     *    每一项有这些字段：
+     *      id    英文标识，用来记住「上次选的引擎」。不要重复，也不要带空格。
+     *      name  显示出来的名字，比如「百度」。
+     *      url   搜索地址。必须包含 {q}，提交时 {q} 会换成你输入的词。
+     *      icon  可选。决定按钮上的小图标，写法见下方说明。
+     *
+     *    新增：复制一整块 { ... }，改成新引擎，保留 url 里的 {q}。
+     *    删除：把对应的 { ... } 整块删掉，留心逗号，别剩一个多余的逗号在最后。
+     *    改名 / 改地址：直接改 name 或 url。
+     *    排序：谁写在前面，菜单里谁就排在前面。第一项也是「还没选过」时的默认引擎。
+     *
+     *    地址举例（{q} 不要删）：
+     *      Google     https://www.google.com/search?q={q}
+     *      百度       https://www.baidu.com/s?wd={q}
+     *      必应       https://www.bing.com/search?q={q}
+     *      搜狗       https://www.sogou.com/web?query={q}
+     *
+     * 二、快捷方式 SHORTCUTS
+     *    每一项：
+     *      name  图标下面的文字。
+     *      url   点击后打开的网址，请写完整的 https:// 开头。
+     *      icon  可选，写法同上。
+     *
+     *    新增：在数组里再加一行 { name: "名字", url: "https://例子.com" },
+     *    删除：删掉那一行。
+     *    修改：改 name、url 或 icon。
+     *    手机上一行 4 个，宽屏大约一行 8 个，多了会自动换行。
+     *
+     * 三、icon 图标（搜索引擎和快捷方式通用，都可以不写）
+     *      不写            从 url 里取出域名，自动显示那个网站的图标
+     *      "bilibili.com"  指定用这个域名的图标（域名本身，不要加 https://）
+     *      "码"            不访问网络，直接显示这个字
+     *      "✦"            不访问网络，直接显示这个符号或 emoji
+     *    网站图标需要联网。离线、或被浏览器拦截时，会自动改成首字，页面仍可用。
+     *
+     * 四、下面这些快捷方式都是示例，请换成你自己常去的网站。
+     * ============================================================ */
+
+    const SEARCH_ENGINES = [
+      {
+        id: "google",
+        name: "Google",
+        url: "https://www.google.com/search?q={q}",
+        icon: "google.com",
+      },
+      {
+        id: "bing",
+        name: "Bing",
+        url: "https://www.bing.com/search?q={q}",
+        icon: "bing.com",
+      },
+      {
+        id: "duckduckgo",
+        name: "DuckDuckGo",
+        url: "https://duckduckgo.com/?q={q}",
+        icon: "duckduckgo.com",
+      },
+      {
+        id: "baidu",
+        name: "百度",
+        url: "https://www.baidu.com/s?wd={q}&ie=utf-8",
+        icon: "baidu.com",
+      },
+      {
+        id: "sogou",
+        name: "搜狗",
+        url: "https://www.sogou.com/web?query={q}",
+        icon: "sogou.com",
+      },
+    ];
+
+    const SHORTCUTS = [
+      // 示例，整行替换即可。icon 可以删掉，会按网址自动取图标。
+      { name: "哔哩哔哩", url: "https://www.bilibili.com", icon: "bilibili.com" },
+      { name: "GitHub", url: "https://github.com", icon: "github.com" },
+      { name: "YouTube", url: "https://www.youtube.com", icon: "youtube.com" },
+      { name: "X", url: "https://x.com", icon: "x.com" },
+      { name: "Gmail", url: "https://mail.google.com", icon: "mail.google.com" },
+      { name: "翻译", url: "https://translate.google.com", icon: "translate.google.com" },
+      { name: "blogger", url: "https://www.blogger.com", icon: "blogger.com" },
+      { name: "文件传输", url: "https://filehelper.weixin.qq.com" },
+      { name: "iCloud", url: "https://www.icloud.com" },
+      { name: "千问", url: "https://www.qianwen.com" },
+      { name: "豆包", url: "https://www.doubao.com" },
+      { name: "DeepSeek", url: "https://www.deepseek.com" },
+      { name: "公众号", url: "https://mp.weixin.qq.com" },
+      { name: "数字游民", url: "https://agivv.blogspot.com" },
+      { name: "xi", url: "https://tqqqx.github.io" },
+      { name: "微信表情", url: "https://sticker.weixin.qq.com" },
+      { name: "谷歌云盘", url: "https://drive.google.com" },
+      { name: "Grok", url: "https://grok.com" },
+      { name: "Chatgpt", url: "https://chatgpt.com" },
+      { name: "Gemini", url: "https://gemini.google.com" },
+      { name: "Claude", url: "https://claude.com" },
+      { name: "广告联盟", url: "https://beta.publishers.adsterra.com/referral/GR9UckeLFS" },
+      { name: "百度翻译", url: "https://fanyi.baidu.com" },
+      { name: "谷歌分析", url: "https://analytics.google.com" },
+
+
+      
+
+
+      // 再加一个，照抄一行，改名字和网址：
+      // { name: "淘宝", url: "https://www.taobao.com", icon: "taobao.com" },
+      // 不想用网站图标时，icon 写成一个字或 emoji：
+      // { name: "笔记", url: "https://example.com", icon: "笔" },
+    ];
+
+    /* ============================================================
+     * 下面是页面逻辑，一般不用改。
+     * ============================================================ */
+
+    // 上次选择的引擎存在浏览器本地。用 file:// 打开时，多数浏览器也能记住。
+    var STORAGE_KEY = "startpage.engine";
+
+    // 文字图标的底色。按名字算出固定的一种，同一个名字颜色不变。
+    var TINTS = ["#5b6abf", "#3d7ea6", "#3e8f78", "#a86b3d", "#a34b68", "#6a5aa8", "#3f6f8f", "#8a6232"];
+
+    var engineBtn = document.getElementById("engine-btn");
+    var engineIcon = document.getElementById("engine-icon");
+    var engineLabel = document.getElementById("engine-label");
+    var engineMenu = document.getElementById("engine-menu");
+    var form = document.getElementById("search-form");
+    var input = document.getElementById("q");
+    var shortcutHost = document.getElementById("shortcuts");
+    var footnote = document.getElementById("footnote");
+    var greetingEl = document.getElementById("greeting");
+    var timeEl = document.getElementById("time");
+    var dateEl = document.getElementById("date");
+
+    var currentId = "";
+
+    function problemsInConfig() {
+      var issues = [];
+      if (!SEARCH_ENGINES || !SEARCH_ENGINES.length) {
+        issues.push("SEARCH_ENGINES 是空的，请至少留一个搜索引擎。");
+      } else {
+        SEARCH_ENGINES.forEach(function (engine, index) {
+          var where = "第 " + (index + 1) + " 个搜索引擎";
+          if (!engine || !engine.id || !engine.name || !engine.url) {
+            issues.push(where + "缺少 id、name 或 url。");
+          } else if (engine.url.indexOf("{q}") === -1) {
+            issues.push("「" + engine.name + "」的 url 里没有 {q}，关键词会无处安放。");
+          }
+        });
+      }
+      (SHORTCUTS || []).forEach(function (item, index) {
+        if (!item || !item.name || !item.url) {
+          issues.push("第 " + (index + 1) + " 个快捷方式缺少 name 或 url。");
+        }
+      });
+      return issues;
+    }
+
+    function readStoredId() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) || "";
+      } catch (error) {
+        // 隐私模式或 file:// 被浏览器禁止时，静默退回默认引擎
+        return "";
+      }
+    }
+
+    function storeId(id) {
+      try {
+        localStorage.setItem(STORAGE_KEY, id);
+      } catch (error) {
+        /* 记不住也不影响这次搜索 */
+      }
+    }
+
+    function engineById(id) {
+      for (var i = 0; i < SEARCH_ENGINES.length; i++) {
+        if (SEARCH_ENGINES[i].id === id) return SEARCH_ENGINES[i];
+      }
+      return SEARCH_ENGINES[0];
+    }
+
+    function currentEngine() {
+      return engineById(currentId);
+    }
+
+    /* 像域名（bilibili.com）就拿去请求图标；一个字或 emoji 则直接显示。 */
+    function looksLikeDomain(text) {
+      return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text);
+    }
+
+    function domainFromUrl(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./i, "");
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function resolveDomain(icon, url) {
+      var text = (icon || "").trim();
+      if (text && !looksLikeDomain(text)) return "";
+      if (text) return text.replace(/^www\./i, "");
+      return domainFromUrl(url);
+    }
+
+    function glyphFor(text) {
+      var chars = Array.from((text || "?").trim());
+      return chars[0] || "?";
+    }
+
+    function tintFor(text) {
+      var hash = 0;
+      var source = text || "?";
+      for (var i = 0; i < source.length; i++) {
+        hash = (hash * 31 + source.charCodeAt(i)) >>> 0;
+      }
+      return TINTS[hash % TINTS.length];
+    }
+
+    function faviconUrl(domain) {
+      // sz=128 在视网膜屏上仍清晰。只作为 <img> 使用，不需要跨域权限。
+      return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=128";
+    }
+
+    function showLetter(el, label) {
+      el.classList.add("is-letter");
+      el.style.setProperty("--tint", tintFor(label));
+      el.replaceChildren();
+      el.textContent = glyphFor(label);
+    }
+
+    /* 把网站图标放进容器；失败时换成首字，避免出现破碎图片。 */
+    function mountIcon(el, item, pixelSize) {
+      var domain = resolveDomain(item.icon, item.url);
+      if (!domain) {
+        showLetter(el, item.icon || item.name);
+        return;
+      }
+      var img = document.createElement("img");
+      img.alt = "";
+      img.width = pixelSize;
+      img.height = pixelSize;
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.src = faviconUrl(domain);
+      img.addEventListener("error", function () {
+        showLetter(el, item.name);
+      });
+      el.appendChild(img);
+    }
+
+    function isHttpUrl(url) {
+      try {
+        var parsed = new URL(url);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    /* 用临时链接打开，避免 window.open 在带 noopener 时误判被拦截。 */
+    function openInNewTab(url) {
+      if (!isHttpUrl(url)) return;
+      var link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function searchUrl(engine, query) {
+      return engine.url.split("{q}").join(encodeURIComponent(query));
+    }
+
+    function renderEngineButton() {
+      var engine = currentEngine();
+      engineLabel.textContent = engine.name;
+      engineIcon.className = "mini-icon";
+      engineIcon.style.removeProperty("--tint");
+      engineIcon.replaceChildren();
+      mountIcon(engineIcon, engine, 14);
+      input.placeholder = "用" + engine.name + "搜索";
+    }
+
+    function renderMenu() {
+      engineMenu.replaceChildren();
+      SEARCH_ENGINES.forEach(function (engine) {
+        var item = document.createElement("li");
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "engine-option";
+        button.dataset.id = engine.id;
+        button.setAttribute("role", "option");
+
+        var icon = document.createElement("span");
+        icon.className = "mini-icon";
+        mountIcon(icon, engine, 14);
+
+        var name = document.createElement("span");
+        name.className = "name";
+        name.textContent = engine.name;
+
+        var check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        check.setAttribute("class", "check");
+        check.setAttribute("viewBox", "0 0 16 16");
+        check.setAttribute("aria-hidden", "true");
+        check.innerHTML = '<path d="M3.2 8.2l3 3.1 6.4-6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+
+        button.append(icon, name, check);
+        button.addEventListener("click", function () {
+          selectEngine(engine.id);
+        });
+        item.appendChild(button);
+        engineMenu.appendChild(item);
+      });
+      markSelected();
+    }
+
+    function markSelected() {
+      var buttons = engineMenu.querySelectorAll(".engine-option");
+      buttons.forEach(function (button) {
+        var selected = button.dataset.id === currentId;
+        button.setAttribute("aria-selected", selected ? "true" : "false");
+        button.tabIndex = selected ? 0 : -1;
+      });
+    }
+
+    function selectEngine(id) {
+      currentId = id;
+      storeId(id);
+      renderEngineButton();
+      markSelected();
+      closeMenu();
+      input.focus();
+    }
+
+    function openMenu(moveFocus) {
+      engineMenu.hidden = false;
+      engineBtn.setAttribute("aria-expanded", "true");
+      if (moveFocus) {
+        var selected = engineMenu.querySelector('[aria-selected="true"]') || engineMenu.querySelector(".engine-option");
+        if (selected) selected.focus();
+      }
+    }
+
+    function closeMenu() {
+      engineMenu.hidden = true;
+      engineBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function renderShortcuts() {
+      shortcutHost.replaceChildren();
+      var items = SHORTCUTS || [];
+      if (!items.length) {
+        var empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "还没有快捷方式。在配置区的 SHORTCUTS 里加一项即可。";
+        shortcutHost.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var link = document.createElement("a");
+        link.className = "shortcut";
+        link.href = isHttpUrl(item.url) ? item.url : "#";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        if (!isHttpUrl(item.url)) {
+          link.addEventListener("click", function (event) { event.preventDefault(); });
+        }
+
+        var plate = document.createElement("span");
+        plate.className = "plate";
+        mountIcon(plate, item, 30);
+
+        var name = document.createElement("span");
+        name.className = "shortcut-name";
+        name.textContent = item.name;
+
+        link.append(plate, name);
+        shortcutHost.appendChild(link);
+      });
+    }
+
+    function doSearch() {
+      var query = input.value.trim();
+      if (!query) {
+        form.classList.remove("shake");
+        // 重新触发动画：先去掉类，强制回流，再加回去
+        void form.offsetWidth;
+        form.classList.add("shake");
+        input.focus();
+        return;
+      }
+      var engine = currentEngine();
+      openInNewTab(searchUrl(engine, query));
+    }
+
+    function pad(number) {
+      return number < 10 ? "0" + number : String(number);
+    }
+
+    function greetingFor(date) {
+      var hour = date.getHours();
+      if (hour < 5 || hour >= 23) return "夜深了";
+      if (hour < 11) return "早上好";
+      if (hour < 14) return "中午好";
+      if (hour < 18) return "下午好";
+      return "晚上好";
+    }
+
+    function renderClock() {
+      var now = new Date();
+      var hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+      if (timeEl.textContent !== hm) {
+        timeEl.textContent = hm;
+        timeEl.dateTime = now.toISOString();
+      }
+      var greet = greetingFor(now);
+      if (greetingEl.textContent !== greet) greetingEl.textContent = greet;
+      var weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      var dayText = (now.getMonth() + 1) + "月" + now.getDate() + "日 · " + weeks[now.getDay()];
+      if (dateEl.textContent !== dayText) dateEl.textContent = dayText;
+    }
+
+    function bindEvents() {
+      engineBtn.addEventListener("click", function () {
+        if (engineMenu.hidden) openMenu(false);
+        else closeMenu();
+      });
+
+      engineBtn.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          openMenu(true);
+        }
+      });
+
+      engineMenu.addEventListener("keydown", function (event) {
+        var buttons = Array.prototype.slice.call(engineMenu.querySelectorAll(".engine-option"));
+        var index = buttons.indexOf(document.activeElement);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!buttons.length) return;
+          var next = event.key === "ArrowDown" ? index + 1 : index - 1;
+          if (index === -1) next = 0;
+          buttons[(next + buttons.length) % buttons.length].focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closeMenu();
+          engineBtn.focus();
+        }
+      });
+
+      document.addEventListener("pointerdown", function (event) {
+        if (engineMenu.hidden) return;
+        if (event.target === engineBtn || engineBtn.contains(event.target)) return;
+        if (engineMenu.contains(event.target)) return;
+        closeMenu();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target === input || event.target.isContentEditable;
+        if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          event.preventDefault();
+          closeMenu();
+          input.focus();
+        } else if (event.key === "Escape" && !engineMenu.hidden) {
+          closeMenu();
+          input.focus();
+        }
+      });
+
+      // 中文输入法按回车是「确认选词」，此时不要发起搜索
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && (event.isComposing || event.keyCode === 229)) {
+          event.preventDefault();
+        }
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        doSearch();
+      });
+
+      form.addEventListener("animationend", function () {
+        form.classList.remove("shake");
+      });
+    }
+
+    function init() {
+      renderClock();
+      setInterval(renderClock, 1000);
+
+      var issues = problemsInConfig();
+      if (issues.length) {
+        footnote.classList.add("is-error");
+        footnote.textContent = issues.join("");
+      } else if (!(SHORTCUTS || []).length) {
+        footnote.textContent = "打开 index.html，在脚本顶部的配置区添加快捷方式。";
+      } else {
+        footnote.textContent = "示例快捷方式，可在 index.html 顶部配置区替换。";
+      }
+
+      renderShortcuts();
+
+      if (!SEARCH_ENGINES || !SEARCH_ENGINES.length) return;
+
+      var stored = readStoredId();
+      currentId = engineById(stored).id;
+      // 存过的 id 已从配置里删掉时，回到第一项，避免按钮空白
+      if (stored && stored !== currentId) storeId(currentId);
+
+      renderEngineButton();
+      renderMenu();
+      bindEvents();
+      input.focus({ preventScroll: true });
+    }
+
+    init();
+  </script>
+</body>
+</html>
